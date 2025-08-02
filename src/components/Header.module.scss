@@ -1,0 +1,43 @@
+@import '../styles/variables';
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: $dark;
+  color: $accent;
+  padding: 0.6rem 2rem 0.6rem 2rem;
+  border-bottom: 4px solid $accent;
+}
+.logoSection {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.logo {
+  width: 48px;
+  height: 48px;
+}
+.userSection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $white;
+}
+.user {
+  font-size: 1rem;
+  color: $white;
+}
+.avatar {
+  background: $primary;
+  color: $dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 0.4rem 0.8rem;
+  font-weight: 700;
+  margin-left: 0.5rem;
+  width: 40px;
+  height: 40px;
+}

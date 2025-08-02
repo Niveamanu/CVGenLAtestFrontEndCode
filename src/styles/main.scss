@@ -1,0 +1,86 @@
+// src/styles/main.scss
+// Import Bootstrap and custom variables
+
+@import "./variables";
+@import "bootstrap/scss/bootstrap";
+
+// Custom global styles
+body {
+  background-color: $body-bg;
+  color: $body-color;
+  font-family: $font-family-base;
+}
+
+.header {
+  background: $primary;
+  color: $accent;
+  padding: 1rem 2rem;
+  border-bottom: 2px solid $accent;
+}
+
+.sidebar {
+  background: $gray-light;
+  color: $primary;
+  border-radius: $border-radius;
+  padding: 2rem 1rem;
+}
+
+.progress {
+  background: $progress-bg;
+  border-radius: $border-radius;
+  .progress-bar {
+    background: $progress-bar-bg;
+    color: $primary;
+  }
+}
+
+.btn-primary {
+  background: $btn-primary-bg;
+  color: $btn-primary-color;
+  border-radius: $border-radius;
+  font-weight: 600;
+  &:hover {
+    background: darken($btn-primary-bg, 10%);
+    color: $accent;
+  }
+}
+
+.btn-secondary {
+  background: $btn-secondary-bg;
+  color: $btn-secondary-color;
+  border-radius: $border-radius;
+  &:hover {
+    background: lighten($btn-secondary-bg, 10%);
+    color: $primary;
+  }
+}
+
+.card {
+  border-radius: $border-radius;
+  box-shadow: 0 2px 8px rgba($primary, 0.05);
+}
+
+// Utility classes for layout
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Stepper styles
+.stepper {
+  background: $gray-light;
+  border-radius: $border-radius;
+  padding: 2rem 1rem;
+  .step {
+    color: $primary;
+    &.active {
+      color: $accent;
+      font-weight: bold;
+    }
+    &.completed {
+      color: $primary;
+      opacity: 0.7;
+    }
+  }
+}
