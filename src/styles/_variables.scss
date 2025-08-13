@@ -19,7 +19,8 @@ $body-bg: #fff;
 $white-rgb: 255, 255, 255;
 $body-color: #0f1312;
 $line-height-base: 1.3;
-$primary: #ffd600; // Dark navy (header, buttons)
+// $primary: #ffd600; // Dark navy (header, buttons)
+$primary: #FFEA88CC; // Dark navy (header, buttons)
 $secondary: #fafafa;
 $accent: #1a1a1a; // Yellow accent (logo, highlights)
 $gray-light: #e1e0e0;
@@ -178,6 +179,9 @@ $transition: all 0.2s ease;
   --bs-body-color: #{$body-color};
   --bs-primary: #{$primary};
   --bs-secondary: #{$secondary};
+  --success-color: #{$dark};
+  --primary-color: #{rgba($dark, 0.3)};
+  --light-gray: #{$gray-light};
 }
 
 
@@ -194,3 +198,9 @@ $btn-secondary-bg: $gray-light;
 $btn-secondary-color: $primary;
 $progress-bg: $gray-medium;
 $progress-bar-bg: $accent;
+
+
+
+.react-select__menu-portal{
+  z-index: 10000 !important;
+}

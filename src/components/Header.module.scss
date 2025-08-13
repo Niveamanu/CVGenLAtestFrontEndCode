@@ -9,6 +9,14 @@
   padding: 0.6rem 2rem 0.6rem 2rem;
   border-bottom: 4px solid $accent;
 }
+.smallYellowRectangle{
+  // position: absolute;
+  // bottom: 0;
+  // left: 0;
+  width: 100%;
+  height: 4px;
+  background: #FFEA88CC;
+}
 .logoSection {
   display: flex;
   align-items: center;

@@ -11,24 +11,75 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: 1rem;
+  thead {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    box-shadow:
+      0 -4px 10px -4px #{rgba($dark, 0.10)}, // top shadow
+      4px 0 10px -4px #{rgba($dark, 0.10)},  // right shadow
+      -4px 0 10px -4px #{rgba($dark, 0.10)}; // left shadow
+  }
   th, td {
     padding: 0.9rem 0.7rem;
     text-align: left;
-    border-bottom: 1px solid $gray-medium;
   }
   th {
-    background: $accent;
-    color: $primary;
+    background: $primary;
+    color: $dark;
     font-weight: 700;
     font-size: 1rem;
     border-top: none;
   }
   input[type="checkbox"] {
-    accent-color: $accent;
-    width: 1.1rem;
-    height: 1.1rem;
+    appearance: none;
+    -webkit-appearance: none;
+    background: $primary;
+    border: 2px solid $dark;
+    border-radius: 4px;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 2px 6px rgba($dark, 0.08);
+    vertical-align: middle;
+    margin-right: 1.1rem;
   }
-  td {
-    border-bottom: 1px solid $dark;
+  input[type="checkbox"]:checked::after {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 1rem;
+    height: 0.6rem;
+    border-left: 4px solid $dark;
+    border-bottom: 4px solid $dark;
+    transform: rotate(-45deg);
+    border-radius: 1px;
+  }
+  input[type="checkbox"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba($dark, 0.15);
+    border-color: darken($dark, 10%);
+  }
+
+  th:first-child {
+    border-top-left-radius: 12px;
+  }
+  th:last-child {
+    border-top-right-radius: 12px;
+  }
+  tr {
+    &:hover {
+      background: #{rgba($dark, 0.05)};
+    }
+  }
+  td, th {
+    border-bottom: 1px solid #{rgba($dark, 0.1)};
+  }
+  tr:last-child td, tr:last-child th {
+    border-bottom: none;
   }
 }

@@ -1,5 +1,13 @@
 @import '../styles/variables';
 
+.cardStyleLayout {
+  background: $text-light;
+  border-radius: 12px;
+  padding: 1.2rem 2rem 1.2rem 2rem;
+  margin: 1.2rem;
+  box-shadow: 0 2px 8px rgba($dark, 0.04);
+}
+
 .dashboardBg {
   // background: $gray-light;
  background: url('./BG_layer.png') center/cover no-repeat;
