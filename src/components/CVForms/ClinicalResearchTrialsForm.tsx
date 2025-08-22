@@ -14,6 +14,8 @@ export default function ClinicalResearchTrialsForm({
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
+    watch,
   } = useForm({
     defaultValues: {
       trials: defaultValues("Clinical Research Trials Conducted").length > 0 ? defaultValues("Clinical Research Trials Conducted") : [
@@ -28,6 +30,7 @@ export default function ClinicalResearchTrialsForm({
         },
       ],
     },
+    mode: "onChange",
   });
   useEffect(() => {
     const formContent = document.getElementById("cv-form-content");
@@ -37,10 +40,34 @@ export default function ClinicalResearchTrialsForm({
   }, []);
   useEffect(() => {
     if (isNextClick) {
+      console.log("ClinicalResearchTrialsForm - Next button clicked, triggering validation...");
+      
+      // Trigger validation for all fields before submitting
+      trigger().then((isValid) => {
+        console.log("ClinicalResearchTrialsForm - Validation result:", isValid);
+        if (isValid) {
+          console.log("ClinicalResearchTrialsForm - Form is valid, submitting...");
+          // Get current form values using watch
+          const currentValues = watch();
+          console.log("ClinicalResearchTrialsForm - Current form values:", currentValues);
+          onSubmit(currentValues, "Clinical Research Trials Conducted");
+        } else {
+          console.log("ClinicalResearchTrialsForm - Form validation failed, errors:", errors);
+        }
+      }).catch((error) => {
+        console.error("ClinicalResearchTrialsForm - Validation error:", error);
+      });
+      
+      // Always reset the flag to prevent infinite loops
       setIsNextClick(false);
-      handleSubmit((data) => onSubmit(data.trials, "Clinical Research Trials Conducted"))();
     }
-  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick]);
+  }, [isNextClick, trigger, errors, watch, onSubmit, setIsNextClick]);
+
+  // Debug: Log default values to see what's being received
+  useEffect(() => {
+    console.log("ClinicalResearchTrialsForm - defaultValues received:", defaultValues);
+    console.log("ClinicalResearchTrialsForm - Clinical Research Trials data:", defaultValues("Clinical Research Trials Conducted"));
+  }, [defaultValues]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -63,7 +90,11 @@ export default function ClinicalResearchTrialsForm({
     <div className={styles.formSection}>
       <h2 className={styles.sectionTitle}>Clinical Research Trials Conducted</h2>
       
-      <form>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit event triggered");
+        console.log("Current form data:", fields);
+      }}>
         {fields.map((field, index) => (
           <div key={field.id} className={styles.affiliationCard}>
             <div className={styles.formGrid}>
@@ -105,7 +136,7 @@ export default function ClinicalResearchTrialsForm({
                 )}
               </div>
 
-              <div className={styles.formGroup}>
+              {/* <div className={styles.formGroup}>
                 <label>Institution / Organization <span className={styles.required}>*</span></label>
                 <input
                   type="text"
@@ -122,7 +153,7 @@ export default function ClinicalResearchTrialsForm({
                     {String((errors.trials as any)[index]["Institution / Organization"]?.message)}
                   </span>
                 )}
-              </div>
+              </div> */}
 
               <div className={styles.formGroup}>
                 <label>Role / Position <span className={styles.required}>*</span></label>
@@ -168,21 +199,31 @@ export default function ClinicalResearchTrialsForm({
               </div>
 
               <div className={styles.formGroup}>
-                <label>End Date</label>
+                <label>End Date <span className={styles.required}>*</span></label>
                 <input
                   type="date"
-                  {...register(`trials.${index}["End Date"]`)}
+                  {...register(`trials.${index}["End Date"]`, {
+                    required: "End date is required",
+                  })}
+                  className={
+                    (errors.trials as any)?.[index]?.["End Date"] ? styles.error : ""
+                  }
                 />
+                {(errors.trials as any)?.[index]?.["End Date"] && (
+                  <span className={styles.errorText}>
+                    {String((errors.trials as any)[index]["End Date"]?.message)}
+                  </span>
+                )}
               </div>
 
-              <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
+              {/* <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
                 <label>Brief Description / Outcome</label>
                 <textarea
                   placeholder="Enter text"
                   {...register(`trials.${index}["Brief Description / Outcome"]`)}
                   rows={4}
                 />
-              </div>
+              </div> */}
             </div>
 
             {fields.length > 1 && (
@@ -197,9 +238,12 @@ export default function ClinicalResearchTrialsForm({
           </div>
         ))}
 
-        <button type="button" className={styles.addButton} onClick={addTrial}>
-          + Add Another
-        </button>
+        <div className="d-flex justify-content-center align-items-center">
+          <button type="button" className={styles.addButton} onClick={addTrial}>
+            + Add Another
+          </button>
+          
+        </div>
       </form>
     </div>
   );

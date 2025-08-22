@@ -2,6 +2,22 @@ import React from "react";
 import { motion } from "framer-motion";
 import styles from "./CVFormNavigation.module.scss";
 
+interface CVFormNavigationProps {
+  currentStep: number;
+  totalSteps: number;
+  onNext: () => void;
+  onPrev: () => void;
+  onSkip: () => void;
+  isFirstStep?: boolean;
+  isLastStep?: boolean;
+  showSkip?: boolean;
+  nextButtonText?: string;
+  prevButtonText?: string;
+  progressPercentage?: number;
+  cvData?: Record<string, any>;
+  onComplete?: (cvData: Record<string, any>) => void;
+}
+
 export default function CVFormNavigation({ 
   currentStep, 
   totalSteps, 
@@ -12,8 +28,11 @@ export default function CVFormNavigation({
   isLastStep = false,
   showSkip = false,
   nextButtonText = "Next",
-  prevButtonText = "Prev"
-}) {
+  prevButtonText = "Prev",
+  progressPercentage = 0,
+  cvData = {},
+  onComplete
+}: CVFormNavigationProps) {
   return (
     <motion.div 
       className={styles.navigationContainer}
@@ -62,7 +81,35 @@ export default function CVFormNavigation({
           <button 
             type="button" 
             className={styles.nextBtn} 
-            onClick={onNext}
+            onClick={() => {
+              if (isLastStep) {
+                // Check completion percentage for Complete button
+                if (progressPercentage === 100) {
+                  console.log("=== CV COMPLETION - ENTIRE CV DATA ===");
+                  console.log("CV Data Object:", cvData);
+                  console.log("CV Data Keys:", Object.keys(cvData));
+                  
+                  // Log each section individually for better readability
+                  Object.entries(cvData).forEach(([sectionName, sectionData]) => {
+                    console.log(`--- ${sectionName} ---`);
+                    console.log(sectionData);
+                  });
+                  
+                  console.log("=== END CV DATA ===");
+                  
+                  // Call onComplete function if provided
+                  if (onComplete) {
+                    onComplete(cvData);
+                  } else {
+                    alert("CV completed successfully! Check console for complete CV data.");
+                  }
+                } else {
+                  alert(`Please complete all sections first. Current completion: ${progressPercentage}%`);
+                }
+              } else {
+                onNext();
+              }
+            }}
           >
             {isLastStep ? "Complete" : nextButtonText}
           </button>

@@ -1,15 +1,58 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import styles from "./Header.module.scss";
 import { staggerContainer, staggerItem } from "../utils/animations";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../contexts/UserContext";
 
 export default function Header() {
   const navigate = useNavigate();
+  const { user, isLoading, logout } = useUser();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleLogoClick = () => {
     navigate("/dashboard");
   };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
+  const toggleDropdown = () => {
+    setIsDropdownOpen(!isDropdownOpen);
+  };
+
+  const closeDropdown = () => {
+    setIsDropdownOpen(false);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const getUserDisplayName = () => {
+    if (!user) return "Not logged in";
+    if (user.name && user.name !== "User") return user.name;
+    if (user.email) return user.email.split('@')[0]; // Show username part of email
+    return "User";
+  };
+
   return (
     <>
     <motion.header 
@@ -40,12 +83,58 @@ export default function Header() {
         </svg>
       </motion.div>
       <div className={styles.userSection}>
-        <span className={styles.user}>User </span>
-        <span className={styles.avatar}>AU</span>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M11.4742 14.475L7.84922 10.85C7.79922 10.8 7.76172 10.7458 7.73672 10.6875C7.71172 10.6292 7.69922 10.5667 7.69922 10.5C7.69922 10.3667 7.74505 10.25 7.83672 10.15C7.92839 10.05 8.04922 10 8.19922 10H15.7992C15.9492 10 16.0701 10.05 16.1617 10.15C16.2534 10.25 16.2992 10.3667 16.2992 10.5C16.2992 10.5333 16.2492 10.65 16.1492 10.85L12.5242 14.475C12.4409 14.5583 12.3576 14.6167 12.2742 14.65C12.1909 14.6833 12.0992 14.7 11.9992 14.7C11.8992 14.7 11.8076 14.6833 11.7242 14.65C11.6409 14.6167 11.5576 14.5583 11.4742 14.475Z" fill="white"/>
-        </svg>
-
+        {isLoading ? (
+          <div className={styles.loadingUser}>
+            <div className="spinner-border spinner-border-sm me-2" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <span>Loading user...</span>
+          </div>
+        ) : user ? (
+          <>
+            <span className={styles.user}>{getUserDisplayName()}</span>
+            <div className={styles.userMenuContainer} ref={dropdownRef}>
+              <div 
+                className={styles.avatar} 
+                onClick={toggleDropdown}
+                title={`${getUserDisplayName()} (${user.email})`}
+              >
+                {user.initials}
+              </div>
+              
+              {/* Dropdown Menu */}
+              {isDropdownOpen && (
+                <div className={styles.dropdownMenu}>
+                  <div className={styles.dropdownHeader}>
+                    <div className={styles.dropdownUserInfo}>
+                      <div className={styles.dropdownAvatar}>{user.initials}</div>
+                      <div className={styles.dropdownUserDetails}>
+                        <span className={styles.dropdownUserName}>{getUserDisplayName()}</span>
+                        <span className={styles.dropdownUserEmail}>{user.email}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className={styles.dropdownDivider}></div>
+                  <div className={styles.dropdownItems}>
+                    <button 
+                      className={styles.dropdownItem}
+                      onClick={handleLogout}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M16 17L21 12L16 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M21 12H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <span className={styles.user}>Not logged in</span>
+        )}
       </div>
     </motion.header>
     {/* Small Yellow rectangle at bottom */}
@@ -58,3 +147,4 @@ export default function Header() {
   </>
   );
 }
+

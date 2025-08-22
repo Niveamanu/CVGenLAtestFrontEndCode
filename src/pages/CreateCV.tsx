@@ -3,14 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "../components/Header";
 import styles from "./CreateCV.module.scss";
+import { useApiClient } from "../hooks/useApiClient";
+import { toast } from "react-toastify";
 
 export default function CreateCV() {
   const navigate = useNavigate();
-  const [file, setFile] = useState(null);
+  const apiClient = useApiClient();
+  const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
-  const handleDrag = (e) => {
+  const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
@@ -20,44 +24,99 @@ export default function CreateCV() {
     }
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     
     // Only take the first file (single file upload)
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0]);
+      const droppedFile = e.dataTransfer.files[0];
+      if (isValidFileType(droppedFile)) {
+        setFile(droppedFile);
+      } else {
+        toast.error("Please select a valid file type (.docx or .pdf)");
+      }
     }
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Only take the first file (single file upload)
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      if (isValidFileType(selectedFile)) {
+        setFile(selectedFile);
+      } else {
+        toast.error("Please select a valid file type (.docx or .pdf)");
+      }
     }
   };
 
-  const handleCreateNewCV = () => {
+  const isValidFileType = (file: File): boolean => {
+    const validTypes = [
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+      'application/pdf' // .pdf
+    ];
+    return validTypes.includes(file.type);
+  };
+
+  const handleCreateNewCV = async () => {
     // If no file is uploaded, go directly to CV builder
     if (!file) {
       navigate("/cv-builder");
       return;
     }
     
-    // If file is uploaded, show processing state
-    setIsProcessing(true);
-    setTimeout(() => {
-      navigate("/cv-builder");
+    // If file is uploaded, process it first
+    try {
+      setIsProcessing(true);
+      setUploadProgress(0);
+      
+      // Simulate upload progress
+      const progressInterval = setInterval(() => {
+        setUploadProgress(prev => {
+          if (prev >= 90) {
+            clearInterval(progressInterval);
+            return 90;
+          }
+          return prev + 10;
+        });
+      }, 200);
+
+      // Upload the file to the API
+      const response = await apiClient.cv.uploadCV(file);
+      
+      clearInterval(progressInterval);
+      setUploadProgress(100);
+      
+      // Wait a moment to show completion
+      setTimeout(() => {
+        toast.success("CV uploaded successfully! Processing completed.");
+        setIsProcessing(false);
+        setUploadProgress(0);
+        
+        // Navigate to CV builder with the processed data
+        navigate("/cv-builder", { 
+          state: { 
+            uploadedCVData: response,
+            fileName: file.name 
+          } 
+        });
+      }, 1000);
+      
+    } catch (error) {
+      console.error("Error uploading CV:", error);
+      toast.error("Failed to upload CV. Please try again.");
       setIsProcessing(false);
-    }, 3000);
+      setUploadProgress(0);
+    }
   };
 
   const removeFile = () => {
     setFile(null);
   };
 
-  const formatFileSize = (bytes) => {
+  const formatFileSize = (bytes: number) => {
     if (bytes === 0) return "0 B";
     const k = 1024;
     const sizes = ["B", "KB", "MB", "GB"];
@@ -74,8 +133,20 @@ export default function CreateCV() {
             <div className={styles.processingState}>
               <h1 className={styles.processingTitle}>We are Processing, Please Wait</h1>
               <p className={styles.processingSubtitle}>
-                Your files is currently being processed. This may take a moment. Please stay on this page until the process is complete
+                Your file is currently being processed. This may take a moment. Please stay on this page until the process is complete.
               </p>
+              
+              {/* Progress Bar */}
+              <div className={styles.progressContainer}>
+                <div className={styles.progressBar}>
+                  <div 
+                    className={styles.progressFill} 
+                    style={{ width: `${uploadProgress}%` }}
+                  ></div>
+                </div>
+                <p className={styles.progressText}>{uploadProgress}% Complete</p>
+              </div>
+              
               <div className={styles.loadingSpinner}>
                 <div className={styles.spinner}></div>
               </div>
@@ -96,7 +167,9 @@ export default function CreateCV() {
                   {file ? (
                     <div className={styles.fileSelected}>
                       <div className={styles.fileIcon}>
-                        <span className={styles.fileType}>DOC</span>
+                        <span className={styles.fileType}>
+                          {file.name.split('.').pop()?.toUpperCase() || 'DOC'}
+                        </span>
                       </div>
                       <div className={styles.fileInfo}>
                         <p className={styles.fileName}>{file.name}</p>
@@ -113,7 +186,6 @@ export default function CreateCV() {
                       onDrop={handleDrop}
                     >
                       <div className="d-flex align-items-center justify-content-center">
-
                         <div className={styles.uploadIcon}>
                           <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <mask id="mask0_212_2991" style={{maskType:"alpha"}} maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
@@ -124,10 +196,9 @@ export default function CreateCV() {
                             </g>
                           </svg>
                         </div>
-                        <div className={styles.browseBtn} onClick={() => document.getElementById('fileInput').click()}>
+                        <div className={styles.browseBtn} onClick={() => document.getElementById('fileInput')?.click()}>
                           Browse Files
                         </div>
-                        
                       </div>
                       <div className={styles.uploadContent}>
                         <p className={styles.uploadText}>Select File or drag and drop here</p>
@@ -150,8 +221,12 @@ export default function CreateCV() {
                   <span>or</span>
                 </div>
                 
-                <button className={styles.createNewBtn} onClick={handleCreateNewCV}>
-                  Create New CV
+                <button 
+                  className={styles.createNewBtn} 
+                  onClick={handleCreateNewCV}
+                  disabled={isProcessing}
+                >
+                  {file ? 'Process CV & Continue' : 'Create New CV'}
                 </button>
               </div>
             </>

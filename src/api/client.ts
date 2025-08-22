@@ -1,4 +1,4 @@
-import { AuthService, CommonService } from "./services";
+import { AuthService, CommonService, CVService } from "./services";
 
 /**
  * FlourishApiClient is a class for interacting with the Flourish API.
@@ -7,6 +7,7 @@ import { AuthService, CommonService } from "./services";
 export default class FlourishApiClient {
   public auth: AuthService;
   public Common: CommonService;
+  public cv: CVService;
   /**
    * An object containing the API domain and the currently set token.
    *
@@ -29,6 +30,7 @@ export default class FlourishApiClient {
     this.store.apiDomain = apiDomain;
     this.auth = new AuthService(this.store);
     this.Common = new CommonService(this.store);
+    this.cv = new CVService(this.store);
   }
 
   /**

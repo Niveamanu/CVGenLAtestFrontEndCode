@@ -1,17 +1,15 @@
-import api from '@/api';
 import withErrorBoundary from '@/HOC/withErrorBoundary';
-import { useAuth } from '@/hooks/useAuth';
+import { useUser } from '@/contexts/UserContext';
 import React, { Suspense } from 'react'
 import { Navigate } from 'react-router-dom';
-
 
 function AuthenticateRoute({
   children
 }:{
   children: React.ReactNode;
 }) {
-  // Use the useAuth hook to get the authentication state.
-  const auth = useAuth(api.auth)
+  // Use the new UserContext to get the authentication state
+  const { user, isLoading } = useUser();
 
   /**
    * useEffect that scrolls the window to the top corner of the page when the children of the component changes.
@@ -24,7 +22,19 @@ function AuthenticateRoute({
       behavior: 'instant',
     })
   }, [children])
-  if (auth.isAuthenticated) {
+
+  if (isLoading) {
+    // Show loading state while checking authentication
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
+        <div className="spinner-border" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (user) {
     // If the user is authenticated, render the children within a MainLayout component.
     return (
       <>
@@ -32,19 +42,17 @@ function AuthenticateRoute({
       </>
     )
   } else {
-    // If the user is not authenticated, navigate to the auth route and pass the current pathname as state.
+    // If the user is not authenticated, navigate to the login route
     return (
       <>
         <Navigate
-          to={`/?redirect=${window.location.pathname}`}
-          state={{ path: location.pathname }}
+          to="/login"
+          replace
         />
       </>
     )
   }
 }
-
-
 
 /**
  * The main layout for the application.
@@ -65,6 +73,7 @@ const MainLayout = React.memo((props: { children: React.ReactNode }) => {
     </>
   )
 })
+
 export default withErrorBoundary(
   AuthenticateRoute,
   MainLayout,

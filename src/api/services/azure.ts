@@ -1,15 +1,11 @@
 import ApiService from "./service";
 import * as http from "./http";
-
-import { getAuthProvider } from "@/pages/Auth/azureAuthProvider";
 import { toast } from "react-toastify";
 
 export class AzureService extends ApiService {
-  async getUserByAzureEmail(email: string) {
+  async getUserByAzureEmail(email: string, getAccessToken: () => Promise<string>) {
     try {
-      const accessToken = await (
-        await getAuthProvider().getAccessToken()
-      ).accessToken;
+      const accessToken = await getAccessToken();
       const encryptToken = accessToken;
       const data = {
         email,

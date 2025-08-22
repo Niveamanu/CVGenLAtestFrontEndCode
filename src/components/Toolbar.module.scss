@@ -41,6 +41,27 @@
   }
 }
 
+.searchBtn {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: $primary;
+  color: $dark;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: darken($primary, 10%);
+    transform: translateY(-50%) scale(1.05);
+  }
+}
+
 .toolbar {
   display: flex;
   align-items: center;

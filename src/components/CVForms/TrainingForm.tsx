@@ -24,6 +24,7 @@ export default function TrainingForm({
           "Duration / Dates": "",
           "Certification / Qualification": "",
           "Description / Details": "",
+          "Start": "",
         },
       ],
     },
@@ -55,6 +56,7 @@ export default function TrainingForm({
       "Duration / Dates": "",
       "Certification / Qualification": "",
       "Description / Details": "",
+      "Start": "",
     });
   };
 
@@ -88,18 +90,17 @@ export default function TrainingForm({
                 />
 
                 <CustomInput
-                  name={`training.${index}.Duration / Dates`}
+                  name={`training.${index}.Start`}
                   register={register}
-                  type="date"
-                  label={"Duration / Dates"}
+                  label={"Start"}
                   required
                   validation={{ required: "Duration is required" }}
                   placeholder="Select year and month"
-                  error={(errors.training as any)?.[index]?.["Duration / Dates"]}
+                  error={(errors.training as any)?.[index]?.["Start"]}
                 />
 
                 
-                <CustomInput
+                {/* <CustomInput
                   name={`training.${index}.Certification / Qualification`}
                   register={register}
                   label={"Certification / Qualification"}
@@ -117,7 +118,7 @@ export default function TrainingForm({
                   required
                   rows={4}
                   error={(errors.training as any)?.[index]?.["Description / Details"]}
-                />
+                /> */}
             </div>
 
             {fields.length > 1 && (

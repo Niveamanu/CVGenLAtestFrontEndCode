@@ -4,15 +4,13 @@ import logo from './logo.png';
 import './CVTemplateHTML.css';
 
 interface PersonalInfo {
-  "Email Address": string;
-  "Full Name": string;
-  "Credentials": string;
-  "Contact Number": string;
-  "Address": string;
-  "City": string;
-  "State": string;
-  "Zipcode": string;
-  "Country": string;
+  "First Name": string;
+  "Middle Name": string;
+  "Last Name": string;
+  "Degree Title": string;
+  "Certifications": string;
+  "Business Number": string;
+  "Business Email Address": string;
 }
 
 interface SiteAffiliation {
@@ -27,14 +25,13 @@ interface SiteAffiliation {
 }
 
 interface Education {
-  "Degree"?: string;
-  "Unviersity Name"?: string;
-  "Location"?: string;
-  "Start Year"?: string;
-  "End Year"?: string;
-  "Country"?: string;
-  "City"?: string;
-  "State"?: string;
+  "degree"?: string;
+  "universityName"?: string;
+  "startYear"?: string;
+  "endYear"?: string;
+  "country"?: string;
+  "city"?: string;
+  "state"?: string;
 }
 
 interface Experience {
@@ -48,28 +45,80 @@ interface Experience {
 }
 
 interface Publication {
-  "Title"?: string;
+  "Publications / Presentations"?: string;
   "Authors"?: string;
-  "Journal"?: string;
-  "Date"?: string;
+  "Journal / Source"?: string;
+  "Publication Date"?: string;
+  "Volume / Issue / Pages"?: string;
+  "DOI / Link"?: string;
   "Description / Summary"?: string;
+}
+
+interface ProfessionalMembership {
+  "Organization Name"?: string;
+  "Membership Type"?: string;
+  "Start Date"?: string;
+  "End Date"?: string;
+  "Status"?: string;
+}
+interface License {
+  "licenseName"?: string;
+  "issuingAuthority"?: string;
+  "issueDate"?: string;
+  "expiryDate"?: string;
+  "licenseNumber"?: string;
+  
+}
+
+interface Certification {
+
+  "certificationTitle"?: string;
+  "issuingOrganization"?: string;
+  "issueDate"?: string;
+  "expiryDate"?: string;
+  "certificationId"?: string;
+}
+interface ClinicalResearchTrials {
+  "Trial Title"?: string;
+  "Trial ID / Registration Number"?: string;
+  "Role / Position"?: string;
+  "Start Date"?: string;
+  "End Date"?: string;
+  "Brief Description / Outcome"?: string;
+}
+
+interface ResearchAffiliations {
+  "institutionName"?: string;
+  "position"?: string;
+  "start"?: string;
+   
+}
+interface AchievementsOrAwards {
+  "Awarded / Achieved Year"?: string;
+  "Award / Achievement Name"?: string;
+  "Awarding Organization/Institution"?: string;
+  "Description / Details"?: string;
 }
 
 interface CVData {
   "Personal Information": PersonalInfo;
   "Flourish Site Affiliations": SiteAffiliation[];
   "Hospital Affiliations": any[];
-  "Research Affiliations": any[];
+  "Research Affiliations": ResearchAffiliations[];
   "Education": Education[];
-  "License": any[];
-  "Certifications": any[];
+  "Licenses & Certifications": {
+    licenses: License[];
+    certifications: Certification[];
+  };
+  "Certifications": Certification[];
   "Professional Experience": Experience[];
   "Publications": Publication[];
-  "Clinical Research Trials Conducted": any;
-  "Achievements or Awards": any[];
+  "Clinical Research Trials Conducted": ClinicalResearchTrials[];
+  "Psychometric Rating/Scales Experiences": any[];
+  "Achievements or Awards": AchievementsOrAwards[];
   "Training": any[];
   "Languages": any[];
-  "Professional Active Memberships": string;
+  "Professional Active Memberships": ProfessionalMembership[];
 }
 
 interface CVTemplateHTMLProps {
@@ -78,6 +127,8 @@ interface CVTemplateHTMLProps {
 
 const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
   const navigate = useNavigate();
+  console.log("CVTemplate line no 106");
+  console.log("data", data);
   const personalInfo = data["Personal Information"];
 
   // Function to handle section navigation
@@ -96,7 +147,8 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
       'TRAINING': 'Training',
       'ADDITIONAL SKILLS': 'Personal Information', // Languages are in Personal Information
       'PUBLICATIONS/PRESENTATIONS': 'Publications',
-      'CLINICAL RESEARCH TRIALS CONDUCTED:': 'Clinical Research Trials Conducted'
+      'CLINICAL RESEARCH TRIALS CONDUCTED:': 'Clinical Research Trials Conducted',
+      'PSYCHOMETRIC RATING/SCALES EXPERIENCES': 'Psychometric Rating/Scales Experiences'
     };
 
     const stepTitle = sectionMapping[sectionTitle] || sectionTitle;
@@ -122,11 +174,11 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
       ?.map((education, index) => (
         <div key={index} className="list-item">
           <div className="date-column">
-            <span>{education["Start Year"] || ''}-{education["End Year"] || ''}</span>
+            <span>{education["startYear"] || ''}-{education["endYear"] || ''}</span>
           </div>
           <div className="content-column">
             <span>
-              {[education["Degree"], education["Unviersity Name"], education["City"], education["State"], education["Country"]]
+              {[education["degree"], education["universityName"], education["city"], education["state"], education["country"]]
                 .filter(Boolean).join(", ")}
             </span>
           </div>
@@ -135,92 +187,108 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
   };
 
   const renderProfessionalExperience = () => {
-    return data?.["Professional Experience"]
-      ?.map((experience, index) => (
-        <div key={index} className="list-item">
-          <div className="date-column">
-            <span>{experience["Start Date"] || ''}-{experience["End Date"] || ''}</span>
-          </div>
-          <div className="content-column">
-            <span>
-              {[experience["Job Title"], experience["Organization/Hospital Name"], experience["City"], experience["State"], experience["Country"]]
-                .filter(Boolean).join(", ")}
-            </span>
-          </div>
+    const experiences = data?.["Professional Experience"];
+    if (!experiences || !Array.isArray(experiences)) return [];
+    
+    return experiences.map((experience, index) => (
+      <div key={index} className="list-item">
+        <div className="date-column">
+          <span>{experience["Start Date"] || ''}-{experience["End Date"] || ''}</span>
         </div>
-      )) || [];
+        <div className="content-column">
+          <span>
+            {[experience["Job Title"], experience["Organization/Hospital Name"], experience["City"], experience["State"], experience["Country"]]
+              .filter(Boolean).join(", ")}
+          </span>
+        </div>
+      </div>
+    ));
   };
 
   const renderPublications = () => {
-    return data["Publications"]
-      ?.filter(pub => pub["Description / Summary"]?.trim())
+    const publications = data["Publications"];
+    
+    // Check if publications exists and is an array
+    if (!publications || !Array.isArray(publications)) {
+      console.log("Publications data is not an array:", publications);
+      return [];
+    }
+    
+    return publications
+      .filter(pub => pub && pub["Publications / Presentations"]?.trim())
       .map((publication, index) => (
         <div key={index} className="publication-item">
           <span className="publication-number">{index + 1}.</span>
           <span className="publication-text">
-            {publication["Description / Summary"]}
+            {publication["Publications / Presentations"]}
           </span>
         </div>
-      )) || [];
+      ));
   };
 
   const renderClinicalTrials = () => {
+    console.log("renderClinicalTrials line no 423");
+    console.log("data", data["Clinical Research Trials Conducted"]);
+    
     const trials = data["Clinical Research Trials Conducted"];
-    if (!trials || typeof trials !== 'object') return [];
+    if (!trials || !Array.isArray(trials)) return [];
 
-    return Object.entries(trials).map(([indication, trialList]) => {
-      if (!Array.isArray(trialList) || trialList.length === 0 || 
-          (trialList.length === 1 && !trialList[0])) return null;
-      return (
-        <div key={indication} className="trial-section">
-          <div className="trial-title">{indication}</div>
-          {trialList
-            .map((trial, index) => (
-              <div key={index} className="trial-item">
-                <span className="trial-number">{index + 1}.</span>
-                <span className="trial-text">
-                  {typeof trial === 'string' ? trial : trial['Trial Title']}
-                </span>
-              </div>
-            ))}
+    return trials
+      .filter(trial => trial["Trial Title"]?.trim()) // Only show trials with titles
+      .map((trial, index) => (
+        <div key={index} className="trial-item">
+          <div className="trial-header">
+            <span className="trial-number">{index + 1}.</span>
+            <span className="trial-title">{trial["Trial Title"]}</span>
+          </div>
+          
         </div>
-      );
-    }).filter(Boolean);
+      ));
   };
 
   const renderLicenses = () => {
-    return data["License"]
-      ?.filter(license => license["License Type"] || license["License Number"])
+    console.log("renderLicenses line no 220");
+    console.log("data", data["Licenses & Certifications"]);
+    
+    const licensesData = data["Licenses & Certifications"]?.licenses;
+    if (!licensesData || !Array.isArray(licensesData)) return [];
+    
+    return licensesData
+      .filter(license => license["licenseName"] || license["licenseNumber"])
       .map((license, index) => (
         <div key={index} className="list-item">
           <div className="date-column">
-            <span>{license["Issue Date"] || ''}-{license["Exiry Date"] || ''}</span>
+            <span>{license["issueDate"] || ''}-{license["expiryDate"] || ''}</span>
           </div>
           <div className="content-column">
             <span>
-              {[license["License Name"], license["License Number"]]
+              {[license["licenseName"], license["licenseNumber"]]
                 .filter(Boolean).join(", ")}
+              {license["issuingAuthority"] && `, ${license["issuingAuthority"]}`}
             </span>
           </div>
         </div>
-      )) || [];
+      ));
   };
 
   const renderCertifications = () => {
-    return data?.["Certifications"]
-      ?.map((certification, index) => (
-        <div key={index} className="list-item">
-          <div className="date-column">
-            <span>{certification["Issue Date"] || ''}</span>
-          </div>
-          <div className="content-column">
-            <span>
-              {[certification["Certificate Title"], certification["Issuing Organization"]]
-                .filter(Boolean).join(", ")}
-            </span>
-          </div>
+    const certificationsData = data["Licenses & Certifications"]?.certifications;
+    if (!certificationsData || !Array.isArray(certificationsData)) return [];
+    
+    return certificationsData.map((certification, index) => (
+      <div key={index} className="list-item">
+        <div className="date-column">
+          <span>{certification["issueDate"] || ''}</span>
         </div>
-      )) || [];
+        <div className="content-column">
+          <span>
+            {[certification["certificationTitle"], certification["issuingOrganization"]]
+              .filter(Boolean).join(", ")}
+            {certification["certificationId"] && `, ID: ${certification["certificationId"]}`}
+          </span>
+        </div>
+      </div>
+    ));
   };
 
   const renderAwards = () => {
@@ -228,7 +296,7 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
       ?.map((award, index) => (
         <div key={index} className="list-item">
           <div className="date-column">
-            <span>{award["Date Awarded / Achieved(Year)"] || ''}</span>
+            <span>{award["Awarded / Achieved Year"] || ''}</span>
           </div>
           <div className="content-column">
             <span>{award["Award / Achievement Name"] || award["Awarding Organization/Institution"]}</span>
@@ -242,10 +310,10 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
       ?.map((affiliation, index) => (
         <div key={index} className="list-item">
           <div className="date-column">
-            <span>{affiliation["Start Date"] || ''} - {affiliation["End Date"] || ''}</span>
+            <span>{affiliation["start"] || ''}  </span>
           </div>
           <div className="content-column">
-            <span>{[affiliation["Position / Role"], affiliation["Institution Name"]].filter(Boolean).join(", ")}</span>
+            <span>{[affiliation["position"], affiliation["institutionName"]].filter(Boolean).join(", ")}</span>
           </div>
         </div>
       )) || [];
@@ -270,7 +338,7 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
       ?.map((affiliation, index) => (
         <div key={index} className="affiliation-item">
           <div className="affiliation-text">
-            {affiliation["Hospital Name"]}, {affiliation["Contact Details"]}
+            {affiliation["Hospital Name"]}, {affiliation["From Date"]} - {affiliation["To Date"]}, {affiliation["city"]}, {affiliation["state"]},{affiliation["country"]}
           </div>
         </div>
       )) || [];
@@ -289,7 +357,7 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
 
         {/* Name and Credentials */}
         <div className="cv-name">
-          {personalInfo?.["Full Name"]}, {personalInfo?.["Credentials"]}
+          {personalInfo?.["First Name"]} {personalInfo?.["Middle Name"]} {personalInfo?.["Last Name"]}, {personalInfo?.["Degree Title"]}
         </div>
 
         {/* Divider */}
@@ -301,15 +369,12 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
 
         {/* Contact Information */}
         <div className="contact-info-container">
-          <div className="contact-address">
-            {personalInfo?.["Address"]}, {personalInfo?.["City"]}, {personalInfo?.["State"]} {personalInfo?.["Zipcode"]}
-          </div>
           <div className="contact-details-row">
             <span className="contact-detail">
-              Tel: {personalInfo?.["Contact Number"]}
+              Tel: {personalInfo?.["Business Number"]}
             </span>
             <span className="contact-detail">
-              E-Mail: {personalInfo?.["Email Address"]}
+              E-Mail: {personalInfo?.["Business Email Address"]}
             </span>
           </div>
         </div>
@@ -359,9 +424,33 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
           PROFESSIONAL ACTIVE MEMBERSHIPS
         </div>
         <div className="section-content">
-          <div className="membership-text">
-            {data["Professional Active Memberships"] || "No memberships listed"}
-          </div>
+          {(() => {
+            const memberships = data["Professional Active Memberships"];
+            if (!memberships) {
+              return <div className="membership-text">No memberships listed</div>;
+            }
+            
+            if (Array.isArray(memberships)) {
+              return memberships.map((membership, index) => (
+                <div key={index} className="list-item">
+                  <div className="date-column">
+                    <span>{membership["Start Date"] || ''} - {membership["End Date"] || ''}</span>
+                  </div>
+                  <div className="content-column">
+                    <span>
+                      {[
+                        membership["Organization Name"],
+                        membership["Membership Type"] ? `(${membership["Membership Type"]})` : '',
+                        membership["Status"] ? `- ${membership["Status"]}` : ''
+                      ].filter(Boolean).join(' ')}
+                    </span>
+                  </div>
+                </div>
+              ));
+            } else {
+              return <div className="membership-text">{String(memberships)}</div>;
+            }
+          })()}
         </div>
 
         {/* Awards */}
@@ -426,8 +515,24 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
           {renderClinicalTrials()}
         </div>
 
+        {/* Psychometric Rating/Scales Experiences */}
+        <div className="section-title" onClick={() => handleSectionClick('Psychometric Rating/Scales Experiences')}>
+          PSYCHOMETRIC RATING/SCALES EXPERIENCES
+        </div>
+        <div className="section-content">
+          {data["Psychometric Rating/Scales Experiences"]
+            ?.filter(exp => exp["Scale / Rating Name"]?.trim())
+            .map((experience, index) => (
+              <div key={index} className="list-item">
+                <div className="content-column">
+                  <span>{experience["Scale / Rating Name"]}</span>
+                </div>
+              </div>
+            )) || [<div key="no-experiences" className="list-item">No experiences listed</div>]}
+        </div>
+
         {/* Signature Section */}
-        <div className="signature-section">
+        {/* <div className="signature-section">
           <div className="signature-container">
             <div className="signature-top-bracket">Signed by:</div>
             <div className="signature-name">Kimsky Denis, MD, MPH, MBA, FACS</div>
@@ -436,7 +541,7 @@ const CVTemplateHTML: React.FC<CVTemplateHTMLProps> = ({ data }) => {
           <div className="signature-date">16-Jan-2025</div>
           <div className="signature-line"></div>
           <div className="signature-line-text">Signature and Date</div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

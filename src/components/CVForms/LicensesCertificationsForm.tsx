@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
+import { useForm, useFieldArray, SubmitHandler, Controller } from "react-hook-form";
 import styles from "./CVForms.module.scss";
 import { IBaseFormProps } from "./types";
-import { CustomInput, CustomDatePicker } from "../FormGroup";
+import { CustomInput, CustomDatePicker, CustomSelect } from "../FormGroup";
+import { yearOptions } from "../FormGroup/selectOptions";
 
 interface LicenseData {
   licenseName: string;
@@ -13,8 +14,11 @@ interface LicenseData {
 }
 
 interface CertificationData {
-  certificationTitle: string;
-  audience: string;
+  certificateTitle: string;
+  issuingOrganization: string;
+  issueDate: string;
+  expiryDate: string;
+  certificationId: string;
 }
 
 interface FormData {
@@ -32,9 +36,15 @@ export default function LicensesCertificationsForm({
     licenses: true,
     certifications: true,
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmitWrapper: SubmitHandler<FormData> = (data) => {
-    onSubmit(data, "Licenses & Certifications");
+    console.log("Form data being submitted:", data);
+    try {
+      onSubmit(data, "Licenses & Certifications");
+    } catch (error) {
+      console.error("Error in form submission:", error);
+    }
   };
 
   const {
@@ -42,6 +52,7 @@ export default function LicensesCertificationsForm({
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
   } = useForm<FormData>({
     defaultValues: {
       licenses: [
@@ -55,25 +66,60 @@ export default function LicensesCertificationsForm({
       ],
       certifications: [
         {
-          certificationTitle: "",
-          audience: "",
+          certificateTitle: "",
+          issuingOrganization: "",
+          issueDate: "",
+          expiryDate: "",
+          certificationId: "",
         },
       ],
       ...(defaultValues?.("Licenses & Certifications") || {}),
     },
+    mode: "onChange",
   });
+
   useEffect(() => {
     const formContent = document.getElementById("cv-form-content");
     if (formContent) {
       formContent.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
+
   useEffect(() => {
-    if (isNextClick) {
-      setIsNextClick(false);
-      handleSubmit(handleSubmitWrapper)();
+    if (isNextClick && !isSubmitting) {
+      console.log("Next button clicked, triggering validation...");
+      setIsSubmitting(true);
+      
+      // Trigger validation and handle submission
+      trigger()
+        .then((isValid) => {
+          console.log("Validation result:", isValid);
+          if (isValid) {
+            console.log("Form is valid, submitting...");
+            handleSubmit(handleSubmitWrapper)();
+          } else {
+            console.log("Form validation failed");
+          }
+        })
+        .catch((error) => {
+          console.error("Validation error:", error);
+          console.log("Falling back to direct submission...");
+          handleSubmit(handleSubmitWrapper)();
+        })
+        .finally(() => {
+          // Always reset states after processing
+          setIsNextClick(false);
+          setIsSubmitting(false);
+        });
     }
-  }, [isNextClick, handleSubmit, handleSubmitWrapper, setIsNextClick]);
+  }, [isNextClick, handleSubmit, handleSubmitWrapper, setIsNextClick, trigger, isSubmitting]);
+
+  // Debug: Log errors only when they change and are not empty
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log("Form validation errors:", errors);
+    }
+  }, [errors]);
 
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({
@@ -112,8 +158,11 @@ export default function LicensesCertificationsForm({
 
   const addCertification = () => {
     appendCertification({
-      certificationTitle: "",
-      audience: "",
+      certificateTitle: "",
+      issuingOrganization: "",
+      issueDate: "",
+      expiryDate: "",
+      certificationId: "",
     });
   };
 
@@ -121,7 +170,14 @@ export default function LicensesCertificationsForm({
     <div className={styles.formSection}>
       <h2 className={styles.sectionTitle}>Licenses & Certifications</h2>
 
-      <form onSubmit={handleSubmit(handleSubmitWrapper)}>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit event triggered");
+        // Only submit if next button was clicked
+        if (isNextClick) {
+          handleSubmit(handleSubmitWrapper)();
+        }
+      }}>
         {/* Licenses Section */}
         <div className={styles.expandableSection}>
           <div 
@@ -161,22 +217,55 @@ export default function LicensesCertificationsForm({
                       />
                     </div>
 
-                    <CustomDatePicker
-                      name={`licenses.${index}.issueDate`}
-                      control={control}
-                      validation={{ required: "Issue date is required" }}
-                      label="Issue Date"
-                      placeholder="Select issue date"
-                      required={true}
-                      error={errors.licenses?.[index]?.issueDate}
-                    />
+                    <div className={styles.formGroup}>
+                      <Controller
+                        name={`licenses.${index}.issueDate`}
+                        control={control}
+                        rules={{ required: "Issue year is required" }}
+                        render={({ field }) => (
+                          <CustomSelect
+                            label="Issue Year"
+                            options={yearOptions}
+                            value={yearOptions.find(option => option.value === field.value) || null}
+                            onChange={(selectedOption) => field.onChange(selectedOption?.value || "")}
+                            placeholder="Select year"
+                            isClearable
+                            required
+                            error={(errors.licenses as any)?.[index]?.issueDate?.message || (errors.licenses as any)?.[index]?.issueDate}
+                          />
+                        )}
+                      />
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <Controller
+                        name={`licenses.${index}.expiryDate`}
+                        control={control}
+                        rules={{ required: "Expiry year is required" }}
+                        render={({ field }) => (
+                          <CustomSelect
+                            label="Expiry Year"
+                            options={yearOptions}
+                            value={yearOptions.find(option => option.value === field.value) || null}
+                            onChange={(selectedOption) => field.onChange(selectedOption?.value || "")}
+                            placeholder="Select year"
+                            isClearable
+                            required
+                            error={(errors.licenses as any)?.[index]?.expiryDate?.message || (errors.licenses as any)?.[index]?.expiryDate}
+                          />
+                        )}
+                      />
+                    </div>
 
                     <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
-                      <label>License Number</label>
+                      <label>License Number <span className={styles.required}>*</span></label>
                       <CustomInput
                         name={`licenses.${index}.licenseNumber`}
                         register={register}
+                        validation={{ required: "License number is required" }}
                         placeholder="Enter text"
+                        error={errors.licenses?.[index]?.licenseNumber}
+                        required
                       />
                     </div>
                   </div>
@@ -193,9 +282,12 @@ export default function LicensesCertificationsForm({
                 </div>
               ))}
 
-              <button type="button" className={styles.addButton} onClick={addLicense}>
-                + Add Another
-              </button>
+              <div className="d-flex justify-content-center align-items-center">
+                <button type="button" className={styles.addButton} onClick={addLicense}>
+                  + Add Another
+                </button>
+                
+              </div>
             </div>
           )}
         </div>
@@ -220,22 +312,69 @@ export default function LicensesCertificationsForm({
                     <div className={styles.formGroup}>
                       <label>Certification Title <span className={styles.required}>*</span></label>
                       <CustomInput
-                        name={`certifications.${index}.certificationTitle`}
+                        name={`certifications.${index}.certificateTitle`}
                         register={register}
                         validation={{ required: "Certification title is required" }}
                         placeholder="Enter text"
-                        error={errors.certifications?.[index]?.certificationTitle}
+                        error={errors.certifications?.[index]?.certificateTitle}
+                        required
                       />
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label>Audience <span className={styles.required}>*</span></label>
+                      <label>Issuing Organization <span className={styles.required}>*</span></label>
                       <CustomInput
-                        name={`certifications.${index}.audience`}
+                        name={`certifications.${index}.issuingOrganization`}
                         register={register}
-                        validation={{ required: "Audience is required" }}
+                        validation={{ required: "Issuing organization is required" }}
                         placeholder="Enter text"
-                        error={errors.certifications?.[index]?.audience}
+                        error={errors.certifications?.[index]?.issuingOrganization}
+                        required
+                      />
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <CustomInput
+                        name={`certifications.${index}.issueDate`}
+                        register={register}
+                   
+                  label={"Issue Year"}
+                  required
+                  validation={{ required: "Duration is required" }}
+                  placeholder="Issue Year"
+                  error={(errors.certifications as any)?.[index]?.["issueDate"]}
+                />
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <Controller
+                        name={`certifications.${index}.expiryDate`}
+                        control={control}
+                        
+                        render={({ field }) => (
+                          <CustomSelect
+                            label="Expiry Year"
+                            options={yearOptions}
+                            value={yearOptions.find(option => option.value === field.value) || null}
+                            onChange={(selectedOption) => field.onChange(selectedOption?.value || "")}
+                            placeholder="Select year"
+                            isClearable
+                             
+                            error={(errors.certifications as any)?.[index]?.expiryDate?.message || (errors.certifications as any)?.[index]?.expiryDate}
+                          />
+                        )}
+                      />
+                    </div>
+
+                    <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
+                      <label>Certification ID  </label>
+                      <CustomInput
+                        name={`certifications.${index}.certificationId`}
+                        register={register}
+                         
+                        placeholder="Enter certification ID"
+                         
+                         
                       />
                     </div>
                   </div>

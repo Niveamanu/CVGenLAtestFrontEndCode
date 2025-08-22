@@ -23,7 +23,6 @@ export function getAuthHeader(token: string) {
  * using the `store` object's `token` property as the `Authorization` header.
  *
  * @param {string} url - The URL to send the request to.
- * @param {Object} store - An object with a `token` property.
  * @returns {Promise} A promise that resolves to the server's response.
  */
 export async function get(url: string, store: { token?: string }) {
@@ -56,6 +55,29 @@ export async function post(url: string, data: any, store: { token?: string }) {
     },
   };
   return axios.post(url, JSON.stringify(data), options);
+}
+
+/**
+ * Makes a file upload POST request to the specified URL,
+ * using FormData for multipart/form-data uploads.
+ *
+ * @param {string} url - The URL to send the request to.
+ * @param {File} file - The file to upload.
+ * @param {Object} store - An object with a `token` property.
+ * @returns {Promise} A promise that resolves to the server's response.
+ */
+export async function uploadFile(url: string, file: File, store: { token?: string }) {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const options = {
+    headers: {
+      ...getAuthHeader(store?.token!),
+      // Don't set Content-Type for FormData, let browser set it with boundary
+    },
+  };
+  
+  return axios.post(url, formData, options);
 }
 
 /**
@@ -108,7 +130,7 @@ export async function downloadGetData(
  * @param {string} url - The URL to send the request to.
  * @param {Object} data - The data to send in the request body.
  * @param {Object} store - An object containing the user's token.
- * @param {string} accept - Is Optional Param, The expected MIME type of the response.
+ * @param {Object} accept - Is Optional Param, The expected MIME type of the response.
  * @return {Promise} - A promise that resolves with the response data.
  */
 export async function downloadPostData(

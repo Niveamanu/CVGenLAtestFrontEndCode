@@ -22,24 +22,43 @@ export default function AchievementsAwardsForm({
         {
           "Award / Achievement Name": "",
           "Awarding Organization/Institution": "",
-          "Date Awarded / Achieved": "",
+          "Awarded / Achieved Month": "",
+          "Awarded / Achieved Year": "",
           "Description / Details": "",
         },
       ],
+      mode: "onChange",
     },
   });
+
   useEffect(() => {
     const formContent = document.getElementById("cv-form-content");
     if (formContent) {
       formContent.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
+
   useEffect(() => {
     if (isNextClick) {
+      console.log("AchievementsAwardsForm - Next button clicked, submitting form...");
       setIsNextClick(false);
-      handleSubmit((data) => onSubmit(data.achievements, "Achievements or Awards"))();
+      handleSubmit((data) => onSubmit(data, "Achievements or Awards"))();
     }
   }, [isNextClick, handleSubmit, onSubmit, setIsNextClick]);
+
+  // Debug: Log default values to see what's being received
+  useEffect(() => {
+    console.log("AchievementsAwardsForm - defaultValues received:", defaultValues);
+    console.log("AchievementsAwardsForm - Achievements or Awards data:", defaultValues("Achievements or Awards"));
+  }, [defaultValues]);
+
+  // Debug: Log errors to see what's happening
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log("Form validation errors:", errors);
+      console.log("Achievements errors:", errors.achievements);
+    }
+  }, [errors]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -50,7 +69,8 @@ export default function AchievementsAwardsForm({
     append({
       "Award / Achievement Name": "",
       "Awarding Organization/Institution": "",
-      "Date Awarded / Achieved": "",
+      "Awarded / Achieved Month": "",
+      "Awarded / Achieved Year": "",
       "Description / Details": "",
     });
   };
@@ -59,7 +79,13 @@ export default function AchievementsAwardsForm({
     <div className={styles.formSection}>
       <h2 className={styles.sectionTitle}>Achievements or Awards</h2>
       
-      <form>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit event triggered");
+        console.log("Current form data:", fields);
+        console.log("Form errors:", errors);
+        console.log("Achievements errors:", errors.achievements);
+      }}>
         {fields.map((field, index) => (
           <div key={field.id} className={styles.affiliationCard}>
             <div className={styles.formGrid}>
@@ -71,45 +97,38 @@ export default function AchievementsAwardsForm({
                   required
                   validation={{ required: "Award name is required" }}
                   placeholder="Enter text"
-                  error={(errors.achievements as any)?.[index]?.["Award / Achievement Name"]}
+                  error={(errors.achievements as any)?.[index]?.["Award / Achievement Name"]?.message || (errors.achievements as any)?.[index]?.["Award / Achievement Name"]}
                 />
-
 
                 <CustomInput
                   name={`achievements.${index}.Awarding Organization/Institution`}
                   register={register}
-                  required
                   label="Awarding Organization/Institution"
-                  validation={{ required: "Awarding organization is required" }}
                   placeholder="Enter text"
-                  error={(errors.achievements as any)?.[index]?.["Awarding Organization/Institution"]}
                 />
 
-
-                <Controller
-                  name={`achievements.${index}.Date Awarded / Achieved`}
-                  control={control}
-                  render={({ field }) => (
-                    <CustomSelect
-                      {...field}
-                      label="Date Awarded / Achieved"
-                      required
-                      options={yearOptions}
-                    />
-                  )}
+                <CustomInput
+                  name={`achievements.${index}.Awarded / Achieved Month`}
+                  register={register}
+                  label="Awarded / Achieved Month"
+                  placeholder="e.g., January, February, etc."
                 />
 
-              <div  style={{ gridColumn: "1 / -1" }}>
+                <CustomInput
+                  name={`achievements.${index}.Awarded / Achieved Year`}
+                  register={register}
+                  label="Awarded / Achieved Year"
+                  placeholder="e.g., 2023, 2024, etc."
+                />
+
+              <div style={{ gridColumn: "1 / -1" }}>
                 <CustomInput
                   name={`achievements.${index}.Description / Details`}
                   register={register}
                   label="Description / Details"
-                  required
-                  validation={{ required: "Description is required" }}
                   placeholder="Enter text"
                   isTextarea={true}
                   rows={4}
-                  error={(errors.achievements as any)?.[index]?.["Description / Details"]}
                 />
               </div>
             </div>
@@ -126,9 +145,25 @@ export default function AchievementsAwardsForm({
           </div>
         ))}
 
-        <button type="button" className={styles.addButton} onClick={addAchievement}>
-          + Add Another
-        </button>
+        <div className="d-flex justify-content-center align-items-center">
+          <button type="button" className={styles.addButton} onClick={addAchievement}>
+            + Add Another
+          </button>
+           
+          {/* <button
+            type="button"
+            onClick={() => {
+              console.log("Testing Award Name validation...");
+              trigger("achievements.0.Award / Achievement Name").then((isValid) => {
+                console.log("Award Name validation result:", isValid);
+                console.log("Award Name errors:", (errors.achievements as any)?.[0]?.["Award / Achievement Name"]);
+              });
+            }}
+            style={{ marginLeft: '10px', padding: '8px 16px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px' }}
+          >
+            Test Award Name Only
+          </button> */}
+        </div>
       </form>
     </div>
   );

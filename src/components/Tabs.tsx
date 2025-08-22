@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 export default function Tabs({ activeTab, onTabChange }) {
   const tabs = [
     { label: "CV Collection", value: "collection" },
-    { label: "Recent Activities", value: "activities" },
+    { label: "Draft CVs", value: "activities" },
     { label: "Archived CVs", value: "archived" },
   ];
   return (

@@ -12,7 +12,6 @@ const Dashboard = React.lazy(() => import('../pages/Dashboard'))
 const CreateCV = React.lazy(() => import('../pages/CreateCV'))
 const CVBuilder = React.lazy(() => import('../pages/CVBuilder'))
 
-
 export default function NavRoutes() {
   return (
    <Suspense fallback={<div>Loading...</div>}>

@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
 import styles from "./CVForms.module.scss";
 import { IBaseFormProps } from "./types";
+import { CustomSelect } from "../FormGroup";
+import { countryOptions, monthOptions, yearOptions } from "../FormGroup/selectOptions";
 
 export default function ProfessionalExperienceForm({
   defaultValues,
@@ -14,21 +16,25 @@ export default function ProfessionalExperienceForm({
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
+    watch,
   } = useForm({
     defaultValues: {
-      experiences: [
-        {
-          "Job Title": "",
-          "Organization/Hospital Name": "",
-          "Start Date": "",
-          "End Date": "",
-          "City": "",
-          "State": "",
-          "Country": "",
-        },
-      ],
-      ...(defaultValues?.("Professional Experience") || {}),
+      experiences: defaultValues?.("Professional Experience")?.length > 0 
+        ? defaultValues("Professional Experience") 
+        : [
+            {
+              "Job Title": "",
+              "Organization/Hospital Name": "",
+              "Start Date": "",
+              "End Date": "",
+              "City": "",
+              "State": "",
+              "Country": "",
+            },
+          ],
     },
+    mode: "onChange",
   });
   useEffect(() => {
     const formContent = document.getElementById("cv-form-content");
@@ -36,12 +42,61 @@ export default function ProfessionalExperienceForm({
       formContent.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
+  // useEffect(() => {
+  //   if (isNextClick) {
+  //     console.log("ProfessionalExperienceForm - Next button clicked, triggering validation...");
+      
+  //     // Trigger validation for all fields before submitting
+  //     trigger().then((isValid) => {
+  //       console.log("ProfessionalExperienceForm - Validation result:", isValid);
+  //       if (isValid) {
+  //         console.log("ProfessionalExperienceForm - Form is valid, submitting...");
+  //         // Get current form values using watch
+  //         const currentValues = watch();
+  //         console.log("ProfessionalExperienceForm - Current form values:", currentValues);
+  //         onSubmit(currentValues, "Professional Experience");
+  //       } else {
+  //         console.log("ProfessionalExperienceForm - Form validation failed, errors:", errors);
+  //       }
+  //     }).catch((error) => {
+  //       console.error("ProfessionalExperienceForm - Validation error:", error);
+  //     });
+      
+  //     // Always reset the flag to prevent infinite loops
+  //     setIsNextClick(false);
+  //   }
+  // }, [isNextClick, trigger, errors, watch, onSubmit, setIsNextClick]);
+
+  // Debug: Log default values to see what's being received
+  
   useEffect(() => {
     if (isNextClick) {
       setIsNextClick(false);
-      handleSubmit((data) => onSubmit(data, "Professional Experience"))();
+      // Trigger validation for all fields before submitting
+      trigger().then((isValid) => {
+        if (isValid) {
+          handleSubmit((data) => {
+            // Transform the data to match the expected format
+            const transformedData = data.experiences.map((experience: any) => ({
+              "Job Title": experience["Job Title"],
+              "Organization/Hospital Name": experience["Organization/Hospital Name"],
+              "Start Date": experience["Start Date"],
+              "End Date": experience["End Date"],
+              "City": experience["City"],
+              "State": experience["State"],
+              "Country": experience["Country"],
+            }));
+            onSubmit(transformedData, "Professional Experience");
+          })();
+        }
+      });
     }
-  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick]);
+  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick, trigger]);
+  
+  useEffect(() => {
+    console.log("ProfessionalExperienceForm - defaultValues received:", defaultValues);
+    console.log("ProfessionalExperienceForm - Professional Experience data:", defaultValues?.("Professional Experience"));
+  }, [defaultValues]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -64,7 +119,11 @@ export default function ProfessionalExperienceForm({
     <div className={styles.formSection}>
       <h2 className={styles.sectionTitle}>Professional Experience</h2>
 
-      <form>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit event triggered");
+        console.log("Current form data:", fields);
+      }}>
         {fields.map((field, index) => (
           <div key={field.id} className={styles.affiliationCard}>
             <div className={styles.formGrid}>
@@ -132,38 +191,82 @@ export default function ProfessionalExperienceForm({
               </div>
 
               <div className={styles.formGroup}>
-                <label>End Date</label>
+                <label>
+                  End Date <span className={styles.required}>*</span>
+                </label>
                 <input
                   type="text"
                   placeholder="Select month and year"
-                  {...register(`experiences.${index}.End Date`)}
+                  {...register(`experiences.${index}.End Date`, {
+                    required: "End date is required",
+                  })}
+                  className={
+                    (errors.experiences as any)?.[index]?.["End Date"] ? styles.error : ""
+                  }
                 />
+                {(errors.experiences as any)?.[index]?.["End Date"] && (
+                  <span className={styles.errorText}>
+                    {String((errors.experiences as any)[index]["End Date"]?.message)}
+                  </span>
+                )}
               </div>
 
               <div className={styles.formGroup}>
-                <label>City</label>
+                <label>
+                  City <span className={styles.required}>*</span>
+                </label>
                 <input
                   type="text"
                   placeholder="Enter text"
-                  {...register(`experiences.${index}.City`)}
+                  {...register(`experiences.${index}.City`, {
+                    required: "City is required",
+                  })}
+                  className={
+                    (errors.experiences as any)?.[index]?.City ? styles.error : ""
+                  }
                 />
+                {(errors.experiences as any)?.[index]?.City && (
+                  <span className={styles.errorText}>
+                    {String((errors.experiences as any)[index]?.City?.message)}
+                  </span>
+                )}
               </div>
 
               <div className={styles.formGroup}>
-                <label>State</label>
+                <label>
+                  State <span className={styles.required}>*</span>
+                </label>
                 <input
                   type="text"
                   placeholder="Enter text"
-                  {...register(`experiences.${index}.State`)}
+                  {...register(`experiences.${index}.State`, {
+                    required: "State is required",
+                  })}
+                  className={
+                    (errors.experiences as any)?.[index]?.State ? styles.error : ""
+                  }
                 />
+                {(errors.experiences as any)?.[index]?.State && (
+                  <span className={styles.errorText}>
+                    {String((errors.experiences as any)[index]?.State?.message)}
+                  </span>
+                )}
               </div>
 
               <div className={styles.formGroup}>
-                <label>Country</label>
-                <input
-                  type="text"
-                  placeholder="Select country"
-                  {...register(`experiences.${index}.Country`)}
+                <Controller
+                  name={`experiences.${index}.Country`}
+                  control={control}
+                  render={({ field }) => (
+                    <CustomSelect
+                      label="Country"
+                      options={countryOptions}
+                      value={countryOptions.find(option => option.value === field.value) || null}
+                      onChange={(selectedOption) => field.onChange(selectedOption?.value || "")}
+                      placeholder="Select country"
+                      isClearable
+                    />
+                  )}
                 />
               </div>
             </div>
@@ -180,13 +283,16 @@ export default function ProfessionalExperienceForm({
           </div>
         ))}
 
-        <button
-          type="button"
-          className={styles.addBtn}
-          onClick={addExperience}
-        >
-          + Add Another
-        </button>
+        <div className="d-flex justify-content-center align-items-center">
+          <button
+            type="button"
+            className={styles.addBtn}
+            onClick={addExperience}
+          >
+            + Add Another
+          </button>
+          
+        </div>
       </form>
     </div>
   );

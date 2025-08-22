@@ -14,43 +14,78 @@ export default function PublicationsForm({
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
+    watch,
   } = useForm({
     defaultValues: {
-      publications: [
-        {
-          "Publication Title": "",
-          "Authors": "",
-          "Journal / Source": "",
-          "Publication Date": "",
-          "Volume / Issue / Pages": "",
-          "DOI / Link": "",
-          "Description / Summary": "",
-        },
-      ],
-      ...(defaultValues?.("Publications") || {}),
+      publications: defaultValues?.("Publications")?.length > 0 
+        ? defaultValues("Publications") 
+        : [
+            {
+              "Publications / Presentations": "",
+              "Authors": "",
+              "Journal / Source": "",
+              "Publication Date": "",
+              "Volume / Issue / Pages": "",
+              "DOI / Link": "",
+              "Description / Summary": "",
+            },
+          ],
     },
+    mode: "onChange",
   });
-  useEffect(() => {
-    const formContent = document.getElementById("cv-form-content");
-    if (formContent) {
-      formContent.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, []);
-  useEffect(() => {
-    if (isNextClick) {
-      setIsNextClick(false);
-      handleSubmit((data) => onSubmit(data, "Publications"))();
-    }
-  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick]);
 
   const { fields, append, remove } = useFieldArray({
     control,
     name: "publications",
   });
 
+  useEffect(() => {
+    const formContent = document.getElementById("cv-form-content");
+    if (formContent) {
+      formContent.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  // Debug: Log default values to see what's being received
+  useEffect(() => {
+    console.log("PublicationsForm - defaultValues received:", defaultValues);
+    console.log("PublicationsForm - Publications data:", defaultValues?.("Publications"));
+  }, [defaultValues]);
+
+  useEffect(() => {
+    if (isNextClick) {
+      console.log("PublicationsForm - Next button clicked, triggering validation...");
+      
+      // Trigger validation for all fields before submitting
+      trigger().then((isValid) => {
+        console.log("PublicationsForm - Validation result:", isValid);
+        if (isValid) {
+          console.log("PublicationsForm - Form is valid, submitting...");
+          // Get current form values using watch
+          const currentValues = watch();
+          console.log("PublicationsForm - Current form values:", currentValues);
+          onSubmit(currentValues, "Publications");
+        } else {
+          console.log("PublicationsForm - Form validation failed, errors:", errors);
+        }
+      }).catch((error) => {
+        console.error("PublicationsForm - Validation error:", error);
+      });
+      
+      // Always reset the flag to prevent infinite loops
+      setIsNextClick(false);
+    }
+  }, [isNextClick, trigger, errors, watch, onSubmit, setIsNextClick]);
+
+  // Debug: Log current form values
+  useEffect(() => {
+    console.log("PublicationsForm - Current form values:", fields);
+  }, [fields]);
+
   const addPublication = () => {
     append({
-      "Publication Title": "",
+      "Publications / Presentations": "",
       "Authors": "",
       "Journal / Source": "",
       "Publication Date": "",
@@ -64,27 +99,31 @@ export default function PublicationsForm({
     <div className={styles.formSection}>
       <h2 className={styles.sectionTitle}>Publications</h2>
 
-      <form>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        console.log("Form submit event triggered");
+        console.log("Current form data:", fields);
+      }}>
         {fields.map((field, index) => (
           <div key={field.id} className={styles.affiliationCard}>
             <div className={styles.formGrid}>
               <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
                 <label>
-                  Publication Title <span className={styles.required}>*</span>
+                Publications / Presentations <span className={styles.required}>*</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Enter publication title"
-                  {...register(`publications.${index}.Publication Title`, {
+                  {...register(`publications.${index}.Publications / Presentations`, {
                     required: "Publication title is required",
                   })}
                   className={
-                    (errors.publications as any)?.[index]?.["Publication Title"] ? styles.error : ""
+                    (errors.publications as any)?.[index]?.["Publications / Presentations"] ? styles.error : ""
                   }
                 />
-                {(errors.publications as any)?.[index]?.["Publication Title"] && (
+                {(errors.publications as any)?.[index]?.["Publications / Presentations"] && (
                   <span className={styles.errorText}>
-                    {String((errors.publications as any)[index]["Publication Title"]?.message)}
+                    {String((errors.publications as any)[index]["Publications / Presentations"]?.message)}
                   </span>
                 )}
               </div>
@@ -153,12 +192,22 @@ export default function PublicationsForm({
               </div>
 
               <div className={styles.formGroup}>
-                <label>Volume / Issue / Pages</label>
+                <label>
+                  Volume / Issue / Pages
+                </label>
                 <input
                   type="text"
                   placeholder="e.g., 208:116-117"
-                  {...register(`publications.${index}.Volume / Issue / Pages`)}
+                  {...register(`publications.${index}.Volume / Issue / Pages` )}
+                  // className={
+                  //   (errors.publications as any)?.[index]?.["Volume / Issue / Pages"] ? styles.error : ""
+                  // }
                 />
+                {/* {(errors.publications as any)?.[index]?.["Volume / Issue / Pages"] && (
+                  <span className={styles.errorText}>
+                    {String((errors.publications as any)[index]["Volume / Issue / Pages"]?.message)}
+                  </span>
+                )} */}
               </div>
 
               <div className={styles.formGroup}>
@@ -192,13 +241,16 @@ export default function PublicationsForm({
           </div>
         ))}
 
-        <button
-          type="button"
-          className={styles.addBtn}
-          onClick={addPublication}
-        >
-          + Add Another Publication
-        </button>
+        <div className="d-flex justify-content-center align-items-center">
+          <button
+            type="button"
+            className={styles.addBtn}
+            onClick={addPublication}
+          >
+            + Add Another Publication
+          </button>
+          
+        </div>
       </form>
     </div>
   );

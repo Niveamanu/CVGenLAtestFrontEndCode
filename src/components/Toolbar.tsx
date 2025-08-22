@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./Toolbar.module.scss";
 import searchIcon from "./search.svg";
 
-export default function Toolbar({ onCreate, onDownload, searchValue, onSearch }) {
+export default function Toolbar({ onCreate, onDownload, searchValue, onSearch, onSearchSubmit }) {
   return (
     <div className={styles.toolbar}>
       <div className="col-7">
@@ -16,7 +16,14 @@ export default function Toolbar({ onCreate, onDownload, searchValue, onSearch })
           placeholder="Search..."
           value={searchValue}
           onChange={e => onSearch(e.target.value)}
+          onKeyPress={(e) => e.key === 'Enter' && onSearchSubmit()}
         />
+        <button 
+          className={styles.searchBtn}
+          onClick={onSearchSubmit}
+        >
+          Search
+        </button>
       </div>
       <button className={styles.createBtn} onClick={onCreate}>Create New CV</button>
     </div>

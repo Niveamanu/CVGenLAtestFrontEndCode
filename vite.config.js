@@ -9,4 +9,10 @@ export default defineConfig({
       '@': '/src',
     },
   },
+  define: {
+    global: 'globalThis',
+  },
+  optimizeDeps: {
+    include: ['@azure/msal-browser', '@azure/msal-react']
+  }
 })

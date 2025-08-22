@@ -4,6 +4,6 @@
  *
  * @type {string}
  */
-const API_DOMAIN = "http://localhost:3000";
+const API_DOMAIN =  "http://localhost:8000";
 
 export default API_DOMAIN;

@@ -9,36 +9,63 @@ export default function PsychometricRatingScalesExperienceForm({
   isNextClick,
   setIsNextClick,
 }: IBaseFormProps) {
+  // Debug logging for default values
+  console.log("=== PSYCHOMETRIC FORM - DEFAULT VALUES DEBUG ===");
+  console.log("defaultValues function:", defaultValues);
+  console.log("defaultValues('Psychometric Rating/Scales Experiences'):", defaultValues?.("Psychometric Rating/Scales Experiences"));
+  console.log("All available keys:", defaultValues ? Object.keys(defaultValues) : "No defaultValues");
+  
+  // Get the existing data from defaultValues
+  const existingData = defaultValues?.("Psychometric Rating/Scales Experiences") || [];
+  console.log("Existing data from defaultValues:", existingData);
+  
+  // Create the initial experiences array
+  const initialExperiences = existingData.length > 0 ? existingData : [
+    {
+      "Scale / Rating Name": "",
+      "Number of Scales Used": "",
+      "Description / Experience": "",
+      "Context / Application": "",
+    },
+  ];
+  
+  console.log("Initial experiences array:", initialExperiences);
+  
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
   } = useForm({
     defaultValues: {
-      experiences: [
-        {
-          "Scale / Rating Name": "",
-          "Number of Scales Used": "",
-          "Description / Experience": "",
-          "Context / Application": "",
-        },
-      ],
-      ...(defaultValues?.("Psychometric Rating/Scales Experiences") || {}),
+      experiences: initialExperiences,
     },
+    mode: "onChange",
   });
+
   useEffect(() => {
     const formContent = document.getElementById("cv-form-content");
     if (formContent) {
       formContent.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
+
   useEffect(() => {
     if (isNextClick) {
       setIsNextClick(false);
-      handleSubmit((data) => onSubmit(data, "Psychometric Rating/Scales Experiences"))();
+      // Trigger validation for all fields before submitting
+      trigger().then((isValid) => {
+        if (isValid) {
+          handleSubmit((data) => {
+            // Extract the experiences array from the form data
+            const experiencesData = data.experiences || [];
+            onSubmit(experiencesData, "Psychometric Rating/Scales Experiences");
+          })();
+        }
+      });
     }
-  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick]);
+  }, [isNextClick, handleSubmit, onSubmit, setIsNextClick, trigger]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -63,15 +90,23 @@ export default function PsychometricRatingScalesExperienceForm({
           <div key={field.id} className={styles.affiliationCard}>
             <div className={styles.formGrid}>
               <div className={styles.formGroup}>
-                <label>Scale / Rating Name</label>
+                <label>Scale / Rating Name *</label>
                 <input
                   type="text"
                   placeholder="Enter text"
-                  {...register(`experiences.${index}.Scale / Rating Name`)}
+                  {...register(`experiences.${index}.Scale / Rating Name`, {
+                    required: "Scale / Rating Name is required"
+                  })}
+                  className={(errors.experiences as any)?.[index]?.["Scale / Rating Name"] ? styles.error : ""}
                 />
+                {(errors.experiences as any)?.[index]?.["Scale / Rating Name"] && (
+                  <span className={styles.errorText}>
+                    {(errors.experiences as any)?.[index]?.["Scale / Rating Name"]?.message}
+                  </span>
+                )}
               </div>
 
-              <div className={styles.formGroup}>
+              {/* <div className={styles.formGroup}>
                 <label>Number of Scales Used</label>
                 <select
                   {...register(`experiences.${index}.Number of Scales Used`)}
@@ -107,7 +142,7 @@ export default function PsychometricRatingScalesExperienceForm({
                   <option value="Therapy">Therapy</option>
                   <option value="Other">Other</option>
                 </select>
-              </div>
+              </div> */}
             </div>
 
             {fields.length > 1 && (
