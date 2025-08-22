@@ -1,6 +1,6 @@
-# Flourish React + Bootstrap + SCSS Template
+# Flourish React CV Builder
 
-This project was bootstrapped with Vite and uses React, Bootstrap, and SCSS for a modern development experience.
+A modern CV builder application built with React, Vite, and Bootstrap. This project is designed to help users create professional CVs with ease.
 
 ## Getting Started
 
@@ -20,8 +20,6 @@ This project was bootstrapped with Vite and uses React, Bootstrap, and SCSS for 
 - SCSS support
 - Ready for MCP tool integration (see mcp.json)
 
-## MCP Integration
-This project is configured to work with MCP tools, including the GitHub MCP server. See `mcp.json` for details.
 
 ## Customization
 - Use SCSS modules for component styling.
